@@ -170,3 +170,5 @@ If any of my work saved you time, a coffee goes a long way — and stars are fre
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:00AEFF,100:7B5CFF&height=120&section=footer&text=Thanks%20for%20stopping%20by!&fontSize=26&fontColor=ffffff&animation=twinkling" alt="Footer" width="100%" />
 
 </div>
+
+- **Buy Me a Coffee:** https://buymeacoffee.com/fiqtor
