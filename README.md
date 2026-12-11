@@ -170,15 +170,3 @@ If any of my work saved you time, your support goes a long way — and stars are
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:00AEFF,100:7B5CFF&height=120&section=footer&text=Thanks%20for%20stopping%20by!&fontSize=26&fontColor=ffffff&animation=twinkling" alt="Footer" width="100%" />
 
 </div>
-
----
-
-## ☕ Support Developer
-
-If you find this project helpful, consider supporting the developer:
-
-<div align="center">
-
-<a href="https://saweria.co/fiqtor" target="_blank"><img src="https://img.shields.io/badge/Saweria-Support_Developer-FAAD14?style=for-the-badge&logo=ko-fi&logoColor=black" alt="Saweria" height="45" /></a>
-
-</div>
