@@ -117,7 +117,7 @@ location:   Indonesia (remote-friendly)
 **Tools, Cloud & AI**
 
 <img src="https://skillicons.dev/icons?i=git,docker,aws,vercel,github,githubactions,vscode,unity&perline=8" alt="Tools and Cloud" />
-<img src="https://cdn.simpleicons.org/openai/FFFFFF" width="48" alt="OpenAI / ChatGPT" />
+<img src="https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg" width="48" alt="OpenAI / ChatGPT" />
 <img src="https://cdn.simpleicons.org/n8n/EA4B71" width="48" alt="n8n" />
 <img src="assets/cpanel.svg" width="48" alt="cPanel" />
 
