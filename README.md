@@ -106,19 +106,19 @@ location:   Indonesia (remote-friendly)
 **Frontend**
 
 <img src="https://skillicons.dev/icons?i=react,nextjs,tailwind,bootstrap,jquery,redux&perline=8" alt="Frontend" />
-<img src="https://go-skill-icons.vercel.app/api/icons?i=framer&theme=dark" width="48" alt="Framer Motion" />
+<img src="https://cdn.simpleicons.org/framer/0055FF" width="48" alt="Framer Motion" />
 <img src="assets/swiper.svg" width="48" alt="Swiper" />
 
 **Backend & Database**
 
 <img src="https://skillicons.dev/icons?i=laravel,nodejs,express,mysql,postgres,prisma,redis&perline=8" alt="Backend and Database" />
-<img src="https://go-skill-icons.vercel.app/api/icons?i=mariadb&theme=dark" width="48" alt="MariaDB" />
+<img src="https://cdn.simpleicons.org/mariadb/003545" width="48" alt="MariaDB" />
 
 **Tools, Cloud & AI**
 
 <img src="https://skillicons.dev/icons?i=git,docker,aws,vercel,github,githubactions,vscode,unity&perline=8" alt="Tools and Cloud" />
-<img src="https://go-skill-icons.vercel.app/api/icons?i=chatgpt&theme=dark" width="48" alt="OpenAI / ChatGPT" />
-<img src="https://go-skill-icons.vercel.app/api/icons?i=n8n&theme=dark" width="48" alt="n8n" />
+<img src="https://cdn.simpleicons.org/openai/FFFFFF" width="48" alt="OpenAI / ChatGPT" />
+<img src="https://cdn.simpleicons.org/n8n/EA4B71" width="48" alt="n8n" />
 <img src="assets/cpanel.svg" width="48" alt="cPanel" />
 
 <sub>also shipping with <b>JWT</b> · <b>Amazon RDS</b> · <b>Midtrans</b> · <b>RajaOngkir</b> · <b>Web3 / EVM</b> · <b>Three.js + MediaPipe</b></sub>
