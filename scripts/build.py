@@ -78,7 +78,7 @@ def save(name, w, h, body, label, bg=BG):
            ".w{animation:w 7s cubic-bezier(.2,.8,.2,1) infinite;transform-box:fill-box;transform-origin:left}@keyframes w{0%{transform:scaleX(0)}22%,100%{transform:scaleX(1)}}"
            ".s{animation:s 10s linear infinite;transform-box:fill-box;transform-origin:left}@keyframes s{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}"
            ".p{animation:p 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes p{8%{transform:scale(1.09)}16%{transform:scale(1)}}"
-           "@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>")
+           "</style>")
     (OUT / f"{name}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">'
         f'{css}{rect(0, 0, w, h, bg, 28)}{body}</svg>')
