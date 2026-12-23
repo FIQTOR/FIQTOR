@@ -25,9 +25,11 @@
 <a href="https://github.com/FIQTOR/personal-finance-management"><img src="wrapped/p-personal-finance-management.svg" width="49%" alt="personal-finance-management" /></a>
 <a href="https://github.com/FIQTOR/fiqtor.com-create-your-own"><img src="wrapped/p-fiqtor.com-create-your-own.svg" width="49%" alt="fiqtor.com-create-your-own" /></a>
 
-## Tech stack
-
+<details open>
+<summary><b>Tech stack (klik untuk buka/tutup)</b></summary>
+<br />
 <img src="wrapped/stack.svg" width="100%" alt="Tech stack" />
+</details>
 
 ## Activity
 

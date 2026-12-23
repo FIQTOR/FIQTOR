@@ -63,6 +63,9 @@ def text(s, x, y, size, fill=INK, w=800, anchor="start", maxw=None):
 def rect(x, y, w, h, fill, r=22):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>'
 
+def up(body, delay=0):
+    return f'<g class="up" style="animation-delay:{delay}s">{body}</g>'
+
 def star(x, y, s, fill, cls=""):
     return (f'<g transform="translate({x} {y})"><path class="{cls}" fill="{fill}" d="M0 {-s}Q{s*.16} {-s*.16} {s} 0'
             f'Q{s*.16} {s*.16} 0 {s}Q{-s*.16} {s*.16} {-s} 0Q{-s*.16} {-s*.16} 0 {-s}Z"/></g>')
@@ -70,6 +73,11 @@ def star(x, y, s, fill, cls=""):
 def save(name, w, h, body, label, bg=BG):
     css = ("<style>.f{animation:f 6s ease-in-out infinite}.t{animation:t 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}"
            "@keyframes f{50%{transform:translateY(-12px)}}@keyframes t{50%{transform:scale(.55) rotate(45deg)}}"
+           ".up{animation:up .9s ease-out backwards}@keyframes up{from{opacity:0;transform:translateY(24px)}}"
+           ".g{animation:g 7s cubic-bezier(.2,.8,.2,1) infinite;transform-box:fill-box;transform-origin:left bottom}@keyframes g{0%{transform:scaleY(0)}18%,100%{transform:scaleY(1)}}"
+           ".w{animation:w 7s cubic-bezier(.2,.8,.2,1) infinite;transform-box:fill-box;transform-origin:left}@keyframes w{0%{transform:scaleX(0)}22%,100%{transform:scaleX(1)}}"
+           ".s{animation:s 10s linear infinite;transform-box:fill-box;transform-origin:left}@keyframes s{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}"
+           ".p{animation:p 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes p{8%{transform:scale(1.09)}16%{transform:scale(1)}}"
            "@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>")
     (OUT / f"{name}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">'
@@ -95,7 +103,8 @@ WD = "Mon Tue Wed Thu Fri Sat Sun".split()
 
 # Hero
 b = text(f"GitHub Wrapped  /  @{USER}", 50, 70, 22, LIME, 500)
-b += text("FIQTOR", 46, 172, 100, WHITE) + text(str(YEAR), 46, 268, 100, LIME) + text("Wrapped", 46, 364, 100, WHITE)
+b += "".join(rect(50 + i * 182, 24, 172, 6, "#3A3A40", 3) + f'<g class="s" style="animation-delay:{i*2}s;animation-fill-mode:backwards">{rect(50 + i * 182, 24, 172, 6, WHITE, 3)}</g>' for i in range(5))
+b += up(text("FIQTOR", 46, 172, 100, WHITE), .1) + up(text(str(YEAR), 46, 268, 100, LIME), .3) + up(text("Wrapped", 46, 364, 100, WHITE), .5)
 b += text("AI × Software Engineer from Indonesia.", 50, 420, 25, WHITE, 500)
 b += f'<g class="f"><circle cx="820" cy="163" r="128" fill="{LIME}"/></g>'
 b += f'<path d="M732 432V422C732 327 809 250 904 250H952V408Q952 432 928 432Z" fill="{PINK}"/>'
@@ -104,13 +113,13 @@ b += star(852, 262, 40, WHITE, "t")
 save("hero", 1000, 460, b, f"{USER} GitHub Wrapped {YEAR}")
 
 # Stats
-b = rect(24, 24, 636, 326, LIME) + text("Contributions", 52, 68, 23, INK, 500) + text(f"{total:,}", 46, 186, 128)
+b = rect(24, 24, 636, 326, LIME) + text("Contributions", 52, 68, 23, INK, 500) + up(text(f"{total:,}", 46, 186, 128), .2)
 top = max(months) or 1
 for i, v in enumerate(months):
     x, hh = 54 + i * 49.5, max(6, v / top * 92)
-    b += f'<rect x="{x}" y="{308-hh:.1f}" width="34" height="{hh:.1f}" rx="6" fill="{INK}" opacity="{1 if v == max(months) else .28}"/>'
+    b += f'<rect class="g" style="animation-delay:{i*.08:.2f}s;animation-fill-mode:backwards" x="{x}" y="{308-hh:.1f}" width="34" height="{hh:.1f}" rx="6" fill="{INK}" opacity="{1 if v == max(months) else .28}"/>'
     b += text(MN[i][0], x + 17, 332, 17, INK, 500, "middle")
-b += rect(676, 24, 300, 326, PINK) + text("Longest streak", 704, 68, 23, INK, 500) + text(str(longest), 698, 215, 150, maxw=250)
+b += rect(676, 24, 300, 326, PINK) + text("Longest streak", 704, 68, 23, INK, 500) + up(text(str(longest), 698, 215, 150, maxw=250), .4)
 b += text("days in a row", 704, 260, 32) + text(f"Current streak: {current} day{'' if current == 1 else 's'}", 704, 320, 21, INK, 500)
 bm, bd = months.index(max(months)), week.index(max(week))
 for x, fill, fg, title, big, note in (
@@ -118,7 +127,7 @@ for x, fill, fg, title, big, note in (
     (345, ORANGE, INK, "Best day", WD[bd], f"{week[bd]} on {WD[bd]}days" if bd in (0, 4, 6) else f"{week[bd]} contributions"),
     (666, BLUE, WHITE, "Stars", f"{stars:,}", f"{forks:,} forks across {len(repos)} repos")):
     b += rect(x, 366, 310, 210, fill) + text(title, x + 26, 408, 22, fg, 500)
-    b += text(big, x + 24, 508, 78, fg, maxw=262) + text(note, x + 26, 550, 20, fg, 500, maxw=260)
+    b += up(text(big, x + 24, 508, 78, fg, maxw=262), .5 + x / 2000) + text(note, x + 26, 550, 20, fg, 500, maxw=260)
 b += star(940, 404, 20, LIME, "t")
 save("stats", 1000, 600, b, f"{total} contributions, longest streak {longest} days, {stars} stars, {forks} forks")
 
@@ -131,7 +140,7 @@ b = text("Top languages", 40, 62, 24, WHITE, 500) + text(rank[0][0] if rank else
 b += '<clipPath id="c"><rect x="40" y="102" width="920" height="42" rx="21"/></clipPath><g clip-path="url(#c)">'
 x = 40
 for (_, n), col in zip(rank, cols):
-    ww = 920 * n / n_all; b += rect(round(x, 1), 102, round(ww, 1), 42, col, 0); x += ww
+    ww = 920 * n / n_all; b += f'<g class="w">{rect(round(x, 1), 102, round(ww, 1), 42, col, 0)}</g>'; x += ww
 b += "</g>"
 for i, ((nm, n), col) in enumerate(zip(rank, cols)):
     x = 40 + i * 188
@@ -144,13 +153,15 @@ for x, fill, fg, t1, t2, lines in (
     (24, BLUE, WHITE, "AI", "Engineering", ["LLM apps and chatbots,", "automation, and agents", "tied to business goals."]),
     (345, ORANGE, INK, "Full", "Stack", ["React 19, Next.js, Node,", "Express, Laravel,", "TypeScript, SQL."]),
     (666, LILAC, INK, "Motion", "& Interaction", ["Micro-interactions,", "Three.js, Framer Motion,", "product polish."])):
+    b += f'<g class="f" style="animation-delay:-{x/160:.1f}s">'
     b += rect(x, 24, 310, 300, fill) + text(t1, x + 24, 100, 64, fg) + text(t2, x + 26, 144, 34, fg)
     b += "".join(text(l, x + 26, 224 + i * 32, 21, fg, 500, maxw=264) for i, l in enumerate(lines))
+    b += "</g>"
 for i, (k, v) in enumerate((("Building", "IARTY AI, an AI-powered product platform"),
                             ("Learning", "LLM orchestration, RAG, agentic workflows"),
                             ("Open to", "AI engineering, full-stack, and product roles"))):
     y = 384 + i * 46
-    b += text(k, 40, y, 25, LIME) + text(v, 210, y, 25, WHITE, 500)
+    b += up(text(k, 40, y, 25, LIME) + text(v, 210, y, 25, WHITE, 500), .3 + i * .25)
 save("about", 1000, 506, b, "AI engineering, full-stack, motion and interaction")
 
 # Projects
@@ -166,6 +177,7 @@ for repo, title, lines, fill, fg in (
     b = text(title, 30, 68, 40, fg, maxw=430) + "".join(text(l, 32, 116 + i * 31, 22, fg, 500) for i, l in enumerate(lines))
     meta = [r["lang"] or "", f'{r["stars"]} star' + ('s' if r['stars'] > 1 else '') if r["stars"] else "", f'{r["forks"]} forks' if r["forks"] else ""]
     b += text("     ".join(m for m in meta if m), 32, 212, 21, fg)
+    b += star(446, 196, 22, fg, "t")
     save(f"p-{repo}", 490, 240, b, title, fill)
 
 # Stack
@@ -181,7 +193,7 @@ for group, fill, fg, items in (
         it = it.replace("_", " "); f = FONTS[800]; cm = f.getBestCmap(); gs = f.getGlyphSet()
         ww = sum(gs[cm[ord(ch)]].width for ch in it) * 21 / f["head"].unitsPerEm + 36
         if x + ww > 960: x, y = 40, y + 54
-        b += rect(round(x), y, round(ww), 44, fill, 22) + text(it, x + 18, y + 29, 21, fg); x += ww + 10
+        b += f'<g class="p" style="animation-delay:{(x + y) / 500:.2f}s">{rect(round(x), y, round(ww), 44, fill, 22) + text(it, x + 18, y + 29, 21, fg)}</g>'; x += ww + 10
     y += 94
 save("stack", 1000, y - 30, b, "Tech stack")
 
