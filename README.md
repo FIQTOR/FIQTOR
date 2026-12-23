@@ -18,12 +18,12 @@
 
 ## Featured projects
 
-<a href="https://github.com/FIQTOR/flowers-for-someone"><img src="wrapped/p-flowers-for-someone.svg" width="49%" alt="flowers-for-someone" /></a>
-<a href="https://github.com/FIQTOR/Word-Love-Code"><img src="wrapped/p-Word-Love-Code.svg" width="49%" alt="Word-Love-Code" /></a>
-<a href="https://github.com/FIQTOR/cryptopulse"><img src="wrapped/p-cryptopulse.svg" width="49%" alt="cryptopulse" /></a>
-<a href="https://github.com/FIQTOR/particle-handtracker"><img src="wrapped/p-particle-handtracker.svg" width="49%" alt="particle-handtracker" /></a>
-<a href="https://github.com/FIQTOR/personal-finance-management"><img src="wrapped/p-personal-finance-management.svg" width="49%" alt="personal-finance-management" /></a>
-<a href="https://github.com/FIQTOR/fiqtor.com-create-your-own"><img src="wrapped/p-fiqtor.com-create-your-own.svg" width="49%" alt="fiqtor.com-create-your-own" /></a>
+<a href="https://github.com/FIQTOR/flowers-for-someone"><img src="wrapped/p-flowers-for-someone.svg?v=2" width="49%" alt="flowers-for-someone" /></a>
+<a href="https://github.com/FIQTOR/Word-Love-Code"><img src="wrapped/p-Word-Love-Code.svg?v=2" width="49%" alt="Word-Love-Code" /></a>
+<a href="https://github.com/FIQTOR/cryptopulse"><img src="wrapped/p-cryptopulse.svg?v=2" width="49%" alt="cryptopulse" /></a>
+<a href="https://github.com/FIQTOR/particle-handtracker"><img src="wrapped/p-particle-handtracker.svg?v=2" width="49%" alt="particle-handtracker" /></a>
+<a href="https://github.com/FIQTOR/personal-finance-management"><img src="wrapped/p-personal-finance-management.svg?v=2" width="49%" alt="personal-finance-management" /></a>
+<a href="https://github.com/FIQTOR/fiqtor.com-create-your-own"><img src="wrapped/p-fiqtor.com-create-your-own.svg?v=2" width="49%" alt="fiqtor.com-create-your-own" /></a>
 
 <details open>
 <summary><b>Tech stack (klik untuk buka/tutup)</b></summary>

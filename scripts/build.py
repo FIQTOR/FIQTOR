@@ -184,6 +184,11 @@ for i, (k, v) in enumerate((("Building", "IARTY AI, an AI-powered product platfo
 save("about", 1000, 506, b, "AI engineering, full-stack, motion and interaction")
 
 # Projects
+STAR_ICO = "M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"
+FORK_ICO = "M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"
+def tw8(s, sz=21):
+    f = FONTS[800]; cm = f.getBestCmap(); gs = f.getGlyphSet()
+    return sum(gs[cm.get(ord(c), cm[32])].width for c in s) * sz / f["head"].unitsPerEm
 info = {r["name"]: r for r in repos}
 for repo, title, lines, fill, fg in (
     ("flowers-for-someone", "Flowers for Someone", ["Open-source template to send", "animated flowers."], PINK, INK),
@@ -194,8 +199,20 @@ for repo, title, lines, fill, fg in (
     ("fiqtor.com-create-your-own", "Create Your Own", ["Build your own version", "of fiqtor.com."], WHITE, INK)):
     r = info.get(repo, {"stars": 0, "forks": 0, "lang": None})
     b = text(title, 30, 68, 40, fg, maxw=430) + "".join(text(l, 32, 116 + i * 31, 22, fg, 500) for i, l in enumerate(lines))
-    meta = [r["lang"] or "", f'{r["stars"]} star' + ('s' if r['stars'] > 1 else '') if r["stars"] else "", f'{r["forks"]} forks' if r["forks"] else ""]
-    b += text("     ".join(m for m in meta if m), 32, 212, 21, fg)
+    mx = 32
+    items_meta = []
+    if r["lang"]:
+        items_meta.append((None, r["lang"]))
+    if r["stars"]:
+        items_meta.append((STAR_ICO, f'{r["stars"]} star' + ('s' if r['stars'] > 1 else '')))
+    if r["forks"]:
+        items_meta.append((FORK_ICO, f'{r["forks"]} forks'))
+    for ico, lbl in items_meta:
+        if ico:
+            b += f'<path d="{ico}" fill="{fg}" transform="translate({mx:.1f} 195) scale(1.125)"/>'
+            mx += 24
+        b += text(lbl, mx, 212, 21, fg)
+        mx += tw8(lbl, 21) + 24
     save(f"p-{repo}", 490, 240, b, title, fill)
 
 # Stack
