@@ -28,7 +28,7 @@
 <details open>
 <summary><b>Tech stack (klik untuk buka/tutup)</b></summary>
 <br />
-<img src="wrapped/stack.svg" width="100%" alt="Tech stack" />
+<img src="wrapped/stack.svg?v=2" width="100%" alt="Tech stack" />
 </details>
 
 ## Activity
