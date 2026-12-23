@@ -101,11 +101,30 @@ stars = sum(r["stars"] for r in repos); forks = sum(r["forks"] for r in repos)
 MN = "January February March April May June July August September October November December".split()
 WD = "Mon Tue Wed Thu Fri Sat Sun".split()
 
-# Hero
+# Hero: story 5 slide, tiap slide 4 detik
+bm, bd = months.index(max(months)), week.index(max(week))
+slides = [
+    (("FIQTOR", WHITE), (str(YEAR), LIME), ("Wrapped", WHITE), "AI × Software Engineer from Indonesia."),
+    (("I made", WHITE), (f"{total:,}", LIME), ("contributions", WHITE), f"From January to today, {YEAR}."),
+    (("Longest streak", WHITE), (f"{longest} days", LIME), ("in a row", WHITE), f"Current streak: {current}."),
+    (("Best month", WHITE), (MN[bm], LIME), (f"Best day: {WD[bd]}", WHITE), f"{months[bm]} contributions in {MN[bm]}."),
+    (("My repos got", WHITE), (f"{stars:,} stars", LIME), (f"and {forks:,} forks", WHITE), f"Across {len(repos)} public repos."),
+]
 b = text(f"GitHub Wrapped  /  @{USER}", 50, 70, 22, LIME, 500)
-b += "".join(rect(50 + i * 182, 24, 172, 6, "#3A3A40", 3) + f'<g class="s" style="animation-delay:{i*2}s;animation-fill-mode:backwards">{rect(50 + i * 182, 24, 172, 6, WHITE, 3)}</g>' for i in range(5))
-b += up(text("FIQTOR", 46, 172, 100, WHITE), .1) + up(text(str(YEAR), 46, 268, 100, LIME), .3) + up(text("Wrapped", 46, 364, 100, WHITE), .5)
-b += text("AI × Software Engineer from Indonesia.", 50, 420, 25, WHITE, 500)
+css = ""
+for i, (l1, l2, l3, note) in enumerate(slides):
+    a, z = i * 20, (i + 1) * 20
+    # segmen garis: kosong, terisi saat slidenya tampil, lalu tetap penuh sampai putaran selesai
+    css += f".s{i}{{animation:s{i} 20s linear infinite;transform-box:fill-box;transform-origin:left}}"
+    css += f"@keyframes s{i}{{0%,{a}%{{transform:scaleX(0)}}{z}%,100%{{transform:scaleX(1)}}}}"
+    css += f".v{i}{{animation:v{i} 20s linear infinite}}@keyframes v{i}{{"
+    css += (f"0%{{opacity:0}}{a}%{{opacity:0}}" if i else "0%{opacity:0}")
+    css += f"{a+2}%,{z-1}%{{opacity:1}}{z}%,100%{{opacity:0}}}}"
+    b += rect(50 + i * 182, 24, 172, 6, "#3A3A40", 3) + f'<g class="s{i}">{rect(50 + i * 182, 24, 172, 6, WHITE, 3)}</g>'
+    body = "".join(text(t, 46, 172 + j * 96, 100, c, maxw=570) for j, (t, c) in enumerate((l1, l2, l3)))
+    body += text(note, 50, 420, 25, WHITE, 500, maxw=570)
+    b += f'<g class="v{i}" opacity="{0 if i else 1}">{body}</g>'
+b += f"<style>{css}</style>"
 b += f'<g class="f"><circle cx="820" cy="163" r="128" fill="{LIME}"/></g>'
 b += f'<path d="M732 432V422C732 327 809 250 904 250H952V408Q952 432 928 432Z" fill="{PINK}"/>'
 b += f'<g class="f" style="animation-delay:-3s"><rect x="645" y="220" width="125" height="125" rx="24" fill="{BLUE}" transform="rotate(-10 707 282)"/></g>'
