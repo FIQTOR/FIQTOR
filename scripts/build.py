@@ -74,11 +74,11 @@ def save(name, w, h, body, label, bg=BG):
     css = ("<style>.f{animation:f 6s ease-in-out infinite}.t{animation:t 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}"
            "@keyframes f{50%{transform:translateY(-12px)}}@keyframes t{50%{transform:scale(.55) rotate(45deg)}}"
            ".up{animation:up .9s ease-out backwards}@keyframes up{from{opacity:0;transform:translateY(24px)}}"
-           ".g{animation:g 7s cubic-bezier(.2,.8,.2,1) infinite;transform-box:fill-box;transform-origin:left bottom}@keyframes g{0%{transform:scaleY(0)}18%,100%{transform:scaleY(1)}}"
-           ".w{animation:w 7s cubic-bezier(.2,.8,.2,1) infinite;transform-box:fill-box;transform-origin:left}@keyframes w{0%{transform:scaleX(0)}22%,100%{transform:scaleX(1)}}"
+           ".g{animation:g 1.2s ease-out backwards;transform-box:fill-box;transform-origin:left bottom}@keyframes g{0%{transform:scaleY(0)}to{transform:scaleY(1)}}"
+           ".w{animation:w 1.4s ease-out backwards;transform-box:fill-box;transform-origin:left}@keyframes w{0%{transform:scaleX(0)}to{transform:scaleX(1)}}"
            ".s{animation:s 10s linear infinite;transform-box:fill-box;transform-origin:left}@keyframes s{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}"
            ".p{animation:p 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes p{8%{transform:scale(1.09)}16%{transform:scale(1)}}"
-           "</style>")
+           "@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>")
     (OUT / f"{name}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">'
         f'{css}{rect(0, 0, w, h, bg, 28)}{body}</svg>')
@@ -128,7 +128,7 @@ for x, fill, fg, title, big, note in (
     (666, BLUE, WHITE, "Stars", f"{stars:,}", f"{forks:,} forks across {len(repos)} repos")):
     b += rect(x, 366, 310, 210, fill) + text(title, x + 26, 408, 22, fg, 500)
     b += up(text(big, x + 24, 508, 78, fg, maxw=262), .5 + x / 2000) + text(note, x + 26, 550, 20, fg, 500, maxw=260)
-b += star(940, 404, 20, LIME, "t")
+b += star(940, 404, 20, LIME)
 save("stats", 1000, 600, b, f"{total} contributions, longest streak {longest} days, {stars} stars, {forks} forks")
 
 # Languages
@@ -153,7 +153,7 @@ for x, fill, fg, t1, t2, lines in (
     (24, BLUE, WHITE, "AI", "Engineering", ["LLM apps and chatbots,", "automation, and agents", "tied to business goals."]),
     (345, ORANGE, INK, "Full", "Stack", ["React 19, Next.js, Node,", "Express, Laravel,", "TypeScript, SQL."]),
     (666, LILAC, INK, "Motion", "& Interaction", ["Micro-interactions,", "Three.js, Framer Motion,", "product polish."])):
-    b += f'<g class="f" style="animation-delay:-{x/160:.1f}s">'
+    b += '<g>'
     b += rect(x, 24, 310, 300, fill) + text(t1, x + 24, 100, 64, fg) + text(t2, x + 26, 144, 34, fg)
     b += "".join(text(l, x + 26, 224 + i * 32, 21, fg, 500, maxw=264) for i, l in enumerate(lines))
     b += "</g>"
@@ -177,7 +177,6 @@ for repo, title, lines, fill, fg in (
     b = text(title, 30, 68, 40, fg, maxw=430) + "".join(text(l, 32, 116 + i * 31, 22, fg, 500) for i, l in enumerate(lines))
     meta = [r["lang"] or "", f'{r["stars"]} star' + ('s' if r['stars'] > 1 else '') if r["stars"] else "", f'{r["forks"]} forks' if r["forks"] else ""]
     b += text("     ".join(m for m in meta if m), 32, 212, 21, fg)
-    b += star(446, 196, 22, fg, "t")
     save(f"p-{repo}", 490, 240, b, title, fill)
 
 # Stack
@@ -193,12 +192,12 @@ for group, fill, fg, items in (
         it = it.replace("_", " "); f = FONTS[800]; cm = f.getBestCmap(); gs = f.getGlyphSet()
         ww = sum(gs[cm[ord(ch)]].width for ch in it) * 21 / f["head"].unitsPerEm + 36
         if x + ww > 960: x, y = 40, y + 54
-        b += f'<g class="p" style="animation-delay:{(x + y) / 500:.2f}s">{rect(round(x), y, round(ww), 44, fill, 22) + text(it, x + 18, y + 29, 21, fg)}</g>'; x += ww + 10
+        b += f'<g style="animation-delay:{(x + y) / 500:.2f}s">{rect(round(x), y, round(ww), 44, fill, 22) + text(it, x + 18, y + 29, 21, fg)}</g>'; x += ww + 10
     y += 94
 save("stack", 1000, y - 30, b, "Tech stack")
 
 # Footer
 b = text("Thanks for stopping by.", 40, 108, 66, INK) + text("Let’s build something.", 42, 156, 30, INK, 500)
-b += star(900, 100, 58, BLUE, "t") + star(822, 148, 24, WHITE, "t")
+b += star(900, 100, 58, BLUE) + star(822, 148, 24, WHITE)
 save("footer", 1000, 200, b, "Thanks for stopping by", LIME)
 print(total, longest, current, MN[bm], WD[bd], stars, forks, len(repos), rank)
