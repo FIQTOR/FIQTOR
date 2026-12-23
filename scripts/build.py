@@ -199,6 +199,7 @@ for repo, title, lines, fill, fg in (
     save(f"p-{repo}", 490, 240, b, title, fill)
 
 # Stack
+ICONS = json.loads((HERE / "icons.json").read_text()) if (HERE / "icons.json").exists() else {}
 b, y = "", 62
 for group, fill, fg, items in (
     ("Languages", LIME, INK, "TypeScript JavaScript PHP Python C++ C# Solidity Lua HTML CSS"),
@@ -209,9 +210,18 @@ for group, fill, fg, items in (
     b += text(group, 40, y, 24, WHITE, 500); y += 20; x = 40
     for it in items.split():
         it = it.replace("_", " "); f = FONTS[800]; cm = f.getBestCmap(); gs = f.getGlyphSet()
-        ww = sum(gs[cm[ord(ch)]].width for ch in it) * 21 / f["head"].unitsPerEm + 36
-        if x + ww > 960: x, y = 40, y + 54
-        b += f'<g style="animation-delay:{(x + y) / 500:.2f}s">{rect(round(x), y, round(ww), 44, fill, 22) + text(it, x + 18, y + 29, 21, fg)}</g>'; x += ww + 10
+        tw = sum(gs[cm[ord(ch)]].width for ch in it) * 21 / f["head"].unitsPerEm
+        d = ICONS.get(it)
+        if d:
+            ww = tw + 60
+            if x + ww > 960: x, y = 40, y + 54
+            icon = f'<path d="{d}" fill="{fg}" transform="translate({x + 14:.1f} {y + 12}) scale(0.83333)"/>'
+            pill = rect(round(x), y, round(ww), 44, fill, 22) + icon + text(it, x + 42, y + 29, 21, fg)
+        else:
+            ww = tw + 36
+            if x + ww > 960: x, y = 40, y + 54
+            pill = rect(round(x), y, round(ww), 44, fill, 22) + text(it, x + 18, y + 29, 21, fg)
+        b += f'<g style="animation-delay:{(x + y) / 500:.2f}s">{pill}</g>'; x += ww + 10
     y += 94
 save("stack", 1000, y - 30, b, "Tech stack")
 
