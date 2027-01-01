@@ -1,5 +1,5 @@
 """Buat ulang kartu Wrapped. Dengan GITHUB_TOKEN: data live; tanpa token: pakai data.json."""
-import json, os, datetime as dt, urllib.request
+import json, os, re, datetime as dt, urllib.request
 from pathlib import Path
 from collections import Counter
 from xml.sax.saxutils import escape
@@ -48,7 +48,21 @@ def load():
         if len(chunk) < 100:
             break
         page += 1
-    data = dict(days=days, repos=repos)
+    # Fetch language bytes across all non-fork public repos (paginated)
+    lq = """query($u:String!,$after:String){user(login:$u){repositories(first:100,after:$after,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){
+      pageInfo{hasNextPage endCursor}
+      nodes{languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}}"""
+    langs, after = Counter(), None
+    while True:
+        lres = api("https://api.github.com/graphql", {"query": lq, "variables": {"u": USER, "after": after}})
+        rc = lres["data"]["user"]["repositories"]
+        for node in rc["nodes"]:
+            for edge in node["languages"]["edges"]:
+                langs[edge["node"]["name"]] += edge["size"]
+        if not rc["pageInfo"]["hasNextPage"]:
+            break
+        after = rc["pageInfo"]["endCursor"]
+    data = dict(days=days, repos=repos, langs=dict(langs.most_common()))
     (HERE / "data.json").write_text(json.dumps(data))
     return data
 
@@ -67,7 +81,8 @@ def text(s, x, y, size, fill=INK, w=800, anchor="start", maxw=None):
     for n in names:
         p = SVGPathPen(gs); gs[n].draw(p)
         if p.getCommands():
-            out.append(f'<path transform="translate({adv} 0)" d="{p.getCommands()}"/>')
+            cmd = re.sub(r"-?\d+\.\d+", lambda m: str(round(float(m.group()))), p.getCommands())
+            out.append(f'<path transform="translate({adv} 0)" d="{cmd}"/>')
         adv += gs[n].width
     return f'<g fill="{fill}" transform="translate({x:.1f} {y}) scale({k:.5f} {-k:.5f})">{"".join(out)}</g>'
 
@@ -89,6 +104,7 @@ def save(name, w, h, body, label, bg=BG):
            ".w{animation:w 1.4s ease-out backwards;transform-box:fill-box;transform-origin:left}@keyframes w{0%{transform:scaleX(0)}to{transform:scaleX(1)}}"
            ".s{animation:s 10s linear infinite;transform-box:fill-box;transform-origin:left}@keyframes s{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}"
            ".p{animation:p 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes p{8%{transform:scale(1.09)}16%{transform:scale(1)}}"
+           "@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}"
            "</style>")
     (OUT / f"{name}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">'
@@ -179,12 +195,13 @@ for x, fill, fg, title, big, note in (
 b += star(940, 404, 20, LIME)
 save("stats", 1000, 600, b, f"{total:,} contributions (last 365 days), all-time longest streak {longest} days, best month {bm_short} ({bm_val:,}), best day {WD[bd]} ({week[bd]:,}), {stars:,} stars, {forks:,} forks")
 
-# Languages
-c = Counter(r["lang"] for r in repos if r["lang"] and not r["fork"])
+# Languages (by code bytes, fallback to repo count)
+raw_langs = data.get("langs")
+c = Counter(raw_langs) if raw_langs else Counter(r["lang"] for r in repos if r["lang"] and not r["fork"])
 rank = c.most_common(4); rest = sum(c.values()) - sum(n for _, n in rank)
 if rest: rank.append(("Other", rest))
 cols = [LIME, PINK, LILAC, ORANGE, WHITE]; n_all = sum(n for _, n in rank) or 1
-b = text("Top languages", 40, 62, 24, WHITE, 500) + text(rank[0][0] if rank else "", 960, 76, 52, WHITE, anchor="end")
+b = text("Top languages · by code size" if raw_langs else "Top languages", 40, 62, 24, WHITE, 500) + text(rank[0][0] if rank else "", 960, 76, 52, WHITE, anchor="end")
 b += '<clipPath id="c"><rect x="40" y="102" width="920" height="42" rx="21"/></clipPath><g clip-path="url(#c)">'
 x = 40
 for (_, n), col in zip(rank, cols):
@@ -225,7 +242,7 @@ for repo, title, lines, fill, fg in (
     ("cryptopulse", "CryptoPulse", ["Crypto market web app", "built with TypeScript."], BLUE, WHITE),
     ("particle-handtracker", "Particle Handtracker", ["Particles you control", "with your hands."], LILAC, INK),
     ("personal-finance-management", "Finance Manager", ["Keep track of your", "personal money."], ORANGE, INK),
-    ("fiqtor.com-create-your-own", "Create Your Own", ["Build your own version", "of fiqtor.com."], WHITE, INK)):
+    ("personal-website-customize-your-own", "Create Your Own", ["Build your own version", "of fiqtor.pages.dev."], WHITE, INK)):
     r = info.get(repo, {"stars": 0, "forks": 0, "lang": None})
     b = text(title, 30, 68, 40, fg, maxw=430) + "".join(text(l, 32, 116 + i * 31, 22, fg, 500) for i, l in enumerate(lines))
     mx = 32
@@ -235,7 +252,7 @@ for repo, title, lines, fill, fg in (
     if r["stars"]:
         items_meta.append((STAR_ICO, f'{r["stars"]} star' + ('s' if r['stars'] > 1 else '')))
     if r["forks"]:
-        items_meta.append((FORK_ICO, f'{r["forks"]} forks'))
+        items_meta.append((FORK_ICO, f'{r["forks"]} fork' + ('s' if r['forks'] > 1 else '')))
     for ico, lbl in items_meta:
         if ico:
             b += f'<path d="{ico}" fill="{fg}" transform="translate({mx:.1f} 195) scale(1.125)"/>'
@@ -248,7 +265,7 @@ for repo, title, lines, fill, fg in (
 ICONS = json.loads((HERE / "icons.json").read_text()) if (HERE / "icons.json").exists() else {}
 b, y = "", 62
 for group, fill, fg, items in (
-    ("Languages", LIME, INK, "TypeScript JavaScript PHP Python C++ C# Solidity Lua HTML CSS"),
+    ("Languages", LIME, INK, "TypeScript JavaScript PHP Python Go C++ C# Solidity Lua HTML CSS"),
     ("Frontend", PINK, INK, "React Next.js Tailwind Bootstrap Redux jQuery Framer_Motion Swiper Three.js"),
     ("Backend and data", LILAC, INK, "Laravel Node.js Express MySQL PostgreSQL MariaDB Prisma Redis Amazon_RDS JWT"),
     ("Cloud, tools and AI", ORANGE, INK, "Git Docker AWS Vercel GitHub_Actions OpenAI n8n MediaPipe Unity cPanel"),
