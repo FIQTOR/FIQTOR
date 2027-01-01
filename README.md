@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="wrapped/hero.svg" width="100%" alt="FIQTOR 2026 Wrapped" />
+<img src="wrapped/hero.svg" width="100%" alt="FIQTOR GitHub Wrapped" />
 
 <a href="https://fiqtor.pages.dev"><img src="https://img.shields.io/badge/Portfolio-DBFF4A?style=for-the-badge&logo=googlechrome&logoColor=black" alt="Portfolio" /></a>
 <a href="mailto:business@fiqtor.com"><img src="https://img.shields.io/badge/Email-FF6BAE?style=for-the-badge&logo=gmail&logoColor=black" alt="Email" /></a>
@@ -10,7 +10,7 @@
 <a href="https://discord.com/users/736371709137125418"><img src="https://img.shields.io/badge/Discord-C3B5FF?style=for-the-badge&logo=discord&logoColor=black" alt="Discord" /></a>
 <a href="https://saweria.co/fiqtor"><img src="https://img.shields.io/badge/Saweria-DBFF4A?style=for-the-badge&logo=kofi&logoColor=black" alt="Saweria" /></a>
 
-<img src="wrapped/stats.svg" width="100%" alt="GitHub stats this year" />
+<img src="wrapped/stats.svg" width="100%" alt="GitHub stats (last 365 days and all-time)" />
 
 <img src="wrapped/languages.svg" width="100%" alt="Top languages" />
 

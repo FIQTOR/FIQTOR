@@ -24,11 +24,22 @@ def api(url, body=None):
 def load():
     if not TOKEN:
         return json.loads((HERE / "data.json").read_text())
-    q = """query($u:String!,$f:DateTime!){user(login:$u){contributionsCollection(from:$f){
+    yq = """query($u:String!){user(login:$u){contributionsCollection{contributionYears}}}"""
+    yres = api("https://api.github.com/graphql", {"query": yq, "variables": {"u": USER}})
+    years = sorted(set(yres["data"]["user"]["contributionsCollection"]["contributionYears"]) | {YEAR})
+    q = """query($u:String!,$f:DateTime!,$t:DateTime!){user(login:$u){contributionsCollection(from:$f,to:$t){
       contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}"""
-    res = api("https://api.github.com/graphql", {"query": q, "variables": {"u": USER, "f": f"{YEAR}-01-01T00:00:00+07:00"}})
-    weeks = res["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
-    days = {d["date"]: d["contributionCount"] for w in weeks for d in w["contributionDays"]}
+    days = {}
+    for y in years:
+        res = api("https://api.github.com/graphql", {
+            "query": q,
+            "variables": {"u": USER, "f": f"{y}-01-01T00:00:00+07:00", "t": f"{y}-12-31T23:59:59+07:00"},
+        })
+        weeks = res["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+        for w in weeks:
+            for d in w["contributionDays"]:
+                days[d["date"]] = d["contributionCount"]
+    days = dict(sorted(days.items()))
     repos, page = [], 1
     while True:
         chunk = api(f"https://api.github.com/users/{USER}/repos?per_page=100&page={page}")
@@ -84,30 +95,49 @@ def save(name, w, h, body, label, bg=BG):
         f'{css}{rect(0, 0, w, h, bg, 28)}{body}</svg>')
 
 data = load()
-days = {dt.date.fromisoformat(k): v for k, v in data["days"].items()}
-days = {d: v for d, v in sorted(days.items()) if d.year == YEAR and d <= TODAY}
-total = sum(days.values())
-months = [sum(v for d, v in days.items() if d.month == m) for m in range(1, 13)]
-week = [sum(v for d, v in days.items() if d.weekday() == i) for i in range(7)]
+all_days = {dt.date.fromisoformat(k): v for k, v in data["days"].items()}
+all_days = {d: v for d, v in sorted(all_days.items()) if d <= TODAY}
+roll_start = TODAY - dt.timedelta(days=364)
+roll_days = {d: v for d, v in all_days.items() if roll_start <= d <= TODAY}
+total = sum(roll_days.values())
+
+def shift_month(year, month, delta):
+    idx = year * 12 + (month - 1) + delta
+    return idx // 12, idx % 12 + 1
+
+last12 = [shift_month(TODAY.year, TODAY.month, i - 11) for i in range(12)]
+last12_counts = [sum(v for d, v in all_days.items() if (d.year, d.month) == ym) for ym in last12]
+
+month_totals = Counter()
+for d, v in all_days.items():
+    month_totals[(d.year, d.month)] += v
+(bm_y, bm_m), bm_val = max(month_totals.items(), key=lambda x: x[1]) if month_totals else ((YEAR, 1), 0)
+
+week = [sum(v for d, v in all_days.items() if d.weekday() == i) for i in range(7)]
+bd = week.index(max(week))
+
 longest = run = 0
-for v in days.values():
+for v in all_days.values():
     run = run + 1 if v else 0
     longest = max(longest, run)
-current, d = 0, TODAY if days.get(TODAY) else TODAY - dt.timedelta(1)
-while days.get(d):
+current, d = 0, TODAY if all_days.get(TODAY) else TODAY - dt.timedelta(1)
+while all_days.get(d):
     current += 1; d -= dt.timedelta(1)
 repos = data["repos"]
 stars = sum(r["stars"] for r in repos); forks = sum(r["forks"] for r in repos)
 MN = "January February March April May June July August September October November December".split()
+MN_SHORT = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 WD = "Mon Tue Wed Thu Fri Sat Sun".split()
+WD_FULL = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+bm_short = f"{MN_SHORT[bm_m - 1]} {bm_y}"
+bm_full = f"{MN[bm_m - 1]} {bm_y}"
 
 # Hero: story 5 slide, tiap slide 4 detik
-bm, bd = months.index(max(months)), week.index(max(week))
 slides = [
-    (("FIQTOR", WHITE), (str(YEAR), LIME), ("Wrapped", WHITE), "AI × Software Engineer from Indonesia."),
-    (("I made", WHITE), (f"{total:,}", LIME), ("contributions", WHITE), f"From January to today, {YEAR}."),
-    (("Longest streak", WHITE), (f"{longest} days", LIME), ("in a row", WHITE), f"Current streak: {current}."),
-    (("Best month", WHITE), (MN[bm], LIME), (f"Best day: {WD[bd]}", WHITE), f"{months[bm]} contributions in {MN[bm]}."),
+    (("FIQTOR", WHITE), ("GitHub", LIME), ("Wrapped", WHITE), "AI × Software Engineer from Indonesia."),
+    (("I made", WHITE), (f"{total:,}", LIME), ("contributions", WHITE), "In the last 365 days."),
+    (("Longest streak", WHITE), (f"{longest} days", LIME), ("in a row", WHITE), f"All-time · Current streak: {current}."),
+    (("Best month", WHITE), (bm_short, LIME), (f"Best day: {WD[bd]}", WHITE), f"All-time · {bm_val:,} contributions in {bm_full}."),
     (("My repos got", WHITE), (f"{stars:,} stars", LIME), (f"and {forks:,} forks", WHITE), f"Across {len(repos)} public repos."),
 ]
 b = text(f"GitHub Wrapped  /  @{USER}", 50, 70, 22, LIME, 500)
@@ -129,26 +159,25 @@ b += f'<g class="f"><circle cx="820" cy="163" r="128" fill="{LIME}"/></g>'
 b += f'<path d="M732 432V422C732 327 809 250 904 250H952V408Q952 432 928 432Z" fill="{PINK}"/>'
 b += f'<g class="f" style="animation-delay:-3s"><rect x="645" y="220" width="125" height="125" rx="24" fill="{BLUE}" transform="rotate(-10 707 282)"/></g>'
 b += star(852, 262, 40, WHITE, "t")
-save("hero", 1000, 460, b, f"{USER} GitHub Wrapped {YEAR}")
+save("hero", 1000, 460, b, f"{USER} GitHub Wrapped")
 
 # Stats
-b = rect(24, 24, 636, 326, LIME) + text("Contributions", 52, 68, 23, INK, 500) + up(text(f"{total:,}", 46, 186, 128), .2)
-top = max(months) or 1
-for i, v in enumerate(months):
+b = rect(24, 24, 636, 326, LIME) + text("Contributions · last 365 days", 52, 68, 23, INK, 500) + up(text(f"{total:,}", 46, 186, 128), .2)
+top = max(last12_counts) or 1
+for i, (ym, v) in enumerate(zip(last12, last12_counts)):
     x, hh = 54 + i * 49.5, max(6, v / top * 92)
-    b += f'<rect class="g" style="animation-delay:{i*.08:.2f}s;animation-fill-mode:backwards" x="{x}" y="{308-hh:.1f}" width="34" height="{hh:.1f}" rx="6" fill="{INK}" opacity="{1 if v == max(months) else .28}"/>'
-    b += text(MN[i][0], x + 17, 332, 17, INK, 500, "middle")
-b += rect(676, 24, 300, 326, PINK) + text("Longest streak", 704, 68, 23, INK, 500) + up(text(str(longest), 698, 215, 150, maxw=250), .4)
+    b += f'<rect class="g" style="animation-delay:{i*.08:.2f}s;animation-fill-mode:backwards" x="{x}" y="{308-hh:.1f}" width="34" height="{hh:.1f}" rx="6" fill="{INK}" opacity="{1 if v == top else .28}"/>'
+    b += text(MN[ym[1] - 1][0], x + 17, 332, 17, INK, 500, "middle")
+b += rect(676, 24, 300, 326, PINK) + text("Longest streak · all-time", 704, 68, 22, INK, 500, maxw=246) + up(text(str(longest), 698, 215, 150, maxw=250), .4)
 b += text("days in a row", 704, 260, 32) + text(f"Current streak: {current} day{'' if current == 1 else 's'}", 704, 320, 21, INK, 500)
-bm, bd = months.index(max(months)), week.index(max(week))
 for x, fill, fg, title, big, note in (
-    (24, LILAC, INK, "Best month", MN[bm], f"{months[bm]} contributions"),
-    (345, ORANGE, INK, "Best day", WD[bd], f"{week[bd]} on {WD[bd]}days" if bd in (0, 4, 6) else f"{week[bd]} contributions"),
-    (666, BLUE, WHITE, "Stars", f"{stars:,}", f"{forks:,} forks across {len(repos)} repos")):
-    b += rect(x, 366, 310, 210, fill) + text(title, x + 26, 408, 22, fg, 500)
+    (24, LILAC, INK, "Best month · all-time", bm_short, f"{bm_val:,} contributions"),
+    (345, ORANGE, INK, "Best day · all-time", WD[bd], f"{week[bd]:,} on {WD_FULL[bd]}s"),
+    (666, BLUE, WHITE, "Stars · all-time", f"{stars:,}", f"{forks:,} forks across {len(repos)} repos")):
+    b += rect(x, 366, 310, 210, fill) + text(title, x + 26, 408, 22, fg, 500, maxw=260)
     b += up(text(big, x + 24, 508, 78, fg, maxw=262), .5 + x / 2000) + text(note, x + 26, 550, 20, fg, 500, maxw=260)
 b += star(940, 404, 20, LIME)
-save("stats", 1000, 600, b, f"{total} contributions, longest streak {longest} days, {stars} stars, {forks} forks")
+save("stats", 1000, 600, b, f"{total:,} contributions (last 365 days), all-time longest streak {longest} days, best month {bm_short} ({bm_val:,}), best day {WD[bd]} ({week[bd]:,}), {stars:,} stars, {forks:,} forks")
 
 # Languages
 c = Counter(r["lang"] for r in repos if r["lang"] and not r["fork"])
@@ -246,4 +275,4 @@ save("stack", 1000, y - 30, b, "Tech stack")
 b = text("Thanks for stopping by.", 40, 108, 66, INK) + text("Let’s build something.", 42, 156, 30, INK, 500)
 b += star(900, 100, 58, BLUE) + star(822, 148, 24, WHITE)
 save("footer", 1000, 200, b, "Thanks for stopping by", LIME)
-print(total, longest, current, MN[bm], WD[bd], stars, forks, len(repos), rank)
+print(total, longest, current, bm_short, WD[bd], stars, forks, len(repos), rank)
